@@ -42,6 +42,11 @@ export class CreateTestimonialDto {
   featuredImage?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(1024)
+  videoUrl?: string;
+
+  @IsOptional()
   @IsNumber()
   @Type(() => Number)
   @Min(1)

@@ -99,8 +99,48 @@ export abstract class BaseService<T, CreateDto, UpdateDto>
       return updatedRecords[0];
     }
 
-    await this.repository.update(updateDto.id, updateDto as any);
+    const { columnValues, collectionValues } = this.#splitCollectionRelations(updateDto);
+    await this.repository.update(updateDto.id, columnValues as any);
+    for (const [property, value] of Object.entries(collectionValues)) {
+      await this.#saveCollectionRelation(updateDto.id, property, value);
+    }
+
     return this.findOne(updateDto.id, selectOptions, relations);
+  }
+
+  #splitCollectionRelations(updateDto: any) {
+    const columnValues: Record<string, any> = {};
+    const collectionValues: Record<string, any[]> = {};
+
+    for (const [key, value] of Object.entries(updateDto)) {
+      const relation = this.repository.metadata.findRelationWithPropertyPath(key);
+      const isCollection = !!relation && (relation.isManyToMany || relation.isOneToMany);
+
+      if (isCollection) {
+        if (value !== undefined && value !== null) {
+          collectionValues[key] = Array.isArray(value) ? value : [value];
+        }
+        continue;
+      }
+
+      columnValues[key] = value;
+    }
+
+    return { columnValues, collectionValues };
+  }
+
+  async #saveCollectionRelation(id: number, property: string, value: any[]) {
+    const entity: any = await this.repository.findOne({
+      where: { id } as any,
+      relations: { [property]: true } as any,
+    });
+    if (!entity) return;
+
+    entity[property] = value.map(item =>
+      item && typeof item === "object" ? item : { id: item },
+    );
+
+    await this.repository.save(entity);
   }
 
   public async updateMultiple(

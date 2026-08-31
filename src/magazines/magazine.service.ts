@@ -26,6 +26,71 @@ export class MagazineService
     super(repository, apiFeaturesService);
   }
 
+  /**
+   * Magazine has no `name` column — titles live per language inside the
+   * translatable `content` JSON — so the base `e.name LIKE :search` cannot
+   * match anything here. Search the slug and every language's title instead.
+   */
+  protected override applySearch(queryBuilder: any, search?: string) {
+    if (!search) return queryBuilder;
+
+    queryBuilder.where(
+      `(
+        e.slug ILIKE :search
+        OR EXISTS (
+          SELECT 1
+          FROM json_array_elements(COALESCE(e.content, '[]'::json)) AS entry
+          WHERE entry->>'title' ILIKE :search
+        )
+      )`,
+      { search: `%${search}%` },
+    );
+
+    return queryBuilder;
+  }
+
+  /**
+   * `categories` is a ManyToMany, so the base implementation's `e.categoryId = ?`
+   * looks for a column the magazine table does not have. Filter through the
+   * relation and let every other key fall through to the base behaviour.
+   */
+  protected override applyFilters(
+    queryBuilder: any,
+    filters?: Record<string, any>,
+    customFilters?: Record<string, any>,
+  ) {
+    if (!filters) return super.applyFilters(queryBuilder, filters, customFilters);
+
+    const { categoryId, publicationYear, ...columnFilters } = filters;
+
+    const year = Number(publicationYear);
+    if (Number.isInteger(year) && year > 0) {
+      // half-open range rather than EXTRACT(YEAR ...), so an index on
+      // publication_date can still be used
+      queryBuilder.andWhere(
+        "e.publicationDate >= :yearStart AND e.publicationDate < :yearEnd",
+        { yearStart: `${year}-01-01`, yearEnd: `${year + 1}-01-01` },
+      );
+    }
+
+    const categoryIds = (Array.isArray(categoryId) ? categoryId : [categoryId])
+      .map(Number)
+      .filter(id => Number.isFinite(id) && id > 0);
+
+    if (categoryIds.length) {
+      // inner join, not a raw junction-table query: TypeORM already knows the
+      // join table, and its count uses COUNT(DISTINCT id) so rows stay unique
+      queryBuilder.innerJoin(
+        "e.categories",
+        "filterCategory",
+        "filterCategory.id IN (:...categoryIds)",
+        { categoryIds },
+      );
+    }
+
+    return super.applyFilters(queryBuilder, columnFilters, customFilters);
+  }
+
   async findBySlug(slug: string) {
     const magazine = await this.repository.findOne({
       where: { slug },

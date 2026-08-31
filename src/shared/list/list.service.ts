@@ -30,7 +30,10 @@ export class ListService {
         return {
           roles: this.lists.roles,
         };
+      // the magazine form asks for "category" directly; both slugs need the
+      // same category list, so they share one case
       case "blog":
+      case "category":
         return {
           category: await this.categoryService.getList(),
         };

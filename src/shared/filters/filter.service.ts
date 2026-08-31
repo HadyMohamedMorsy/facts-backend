@@ -30,6 +30,12 @@ export class APIFeaturesService {
     return queryBuilder;
   }
 
+  #isCollectionRelation(name: unknown): boolean {
+    if (typeof name !== "string" || !name) return false;
+    const relation = this.#repository.metadata.findRelationWithPropertyPath(name);
+    return !!relation && (relation.isManyToMany || relation.isOneToMany);
+  }
+
   #handleColumnSelection(filterData: any, queryBuilder: SelectQueryBuilder<any>) {
     const filterValidColumns = fields => {
       if (!fields || fields.length === 0) return [];
@@ -41,7 +47,8 @@ export class APIFeaturesService {
             !field.name.includes(".") &&
             field.name !== "id" &&
             field.name !== "created_at" &&
-            field.name !== "createdAt",
+            field.name !== "createdAt" &&
+            !this.#isCollectionRelation(field.name),
         )
         .map(field => `e.${field.name}`);
     };
@@ -54,9 +61,29 @@ export class APIFeaturesService {
     }
 
     if (filterData.provideFields && Array.isArray(filterData.provideFields)) {
-      if (filterData.provideFields.length > 0) {
-        queryBuilder.addSelect(filterData.provideFields.map(col => `e.${col}`));
+      const plainFields = filterData.provideFields.filter(
+        col => !this.#isCollectionRelation(col),
+      );
+      if (plainFields.length > 0) {
+        queryBuilder.addSelect(plainFields.map(col => `e.${col}`));
       }
+    }
+
+    this.#joinCollectionRelations(filterData, queryBuilder);
+  }
+
+  #joinCollectionRelations(filterData: any, queryBuilder: SelectQueryBuilder<any>) {
+    const requested = new Set<string>();
+
+    for (const column of filterData.columns ?? []) {
+      if (this.#isCollectionRelation(column?.name)) requested.add(column.name);
+    }
+    for (const field of filterData.provideFields ?? []) {
+      if (this.#isCollectionRelation(field)) requested.add(field);
+    }
+
+    for (const relation of requested) {
+      queryBuilder.leftJoinAndSelect(`e.${relation}`, relation);
     }
   }
 

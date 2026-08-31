@@ -23,6 +23,8 @@ import { CategoryModule } from "./categories/category.module";
 import { ContactUsModule } from "./contact-us/contact-us.module";
 import { ConsultancyModule } from "./consultancy/consultancy.module";
 import { EducationModule } from "./educations/education.module";
+import { ExerciseModule } from "./exercises/exercise.module";
+import { StaticPageModule } from "./static-pages/static-page.module";
 import { EmployerModule } from "./employer/employer.module";
 import { GallaryModule } from "./gallary/gallary.module";
 import { GeneralSettingsModule } from "./general-settings/settings.module";
@@ -79,6 +81,8 @@ const ENV = process.env.NODE_ENV;
     ContactUsModule,
     ConsultancyModule,
     EducationModule,
+    ExerciseModule,
+    StaticPageModule,
     EmployerModule,
     GeneralSettingsModule,
     GraduatesModule,

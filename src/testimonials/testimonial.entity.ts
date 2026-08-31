@@ -30,4 +30,8 @@ export class Testimonial extends BaseMemberEntity {
 
   @Column({ type: "varchar", length: 1024, nullable: true, default: "" })
   featuredImage: string;
+
+  /** Optional YouTube link shown alongside the photo; the front end derives the embed id. */
+  @Column({ name: "video_url", type: "varchar", length: 1024, nullable: true })
+  videoUrl?: string;
 }
