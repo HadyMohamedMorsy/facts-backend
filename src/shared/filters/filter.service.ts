@@ -83,6 +83,15 @@ export class APIFeaturesService {
     }
 
     for (const relation of requested) {
+      // A service may already join the relation in queryRelationIndex. Joining
+      // it again under the same alias makes the database reject the whole
+      // query ("table name specified more than once"), so the caller listing
+      // an already-joined relation is treated as a no-op rather than a fault.
+      const alreadyJoined = queryBuilder.expressionMap.joinAttributes.some(
+        join => join.alias?.name === relation,
+      );
+      if (alreadyJoined) continue;
+
       queryBuilder.leftJoinAndSelect(`e.${relation}`, relation);
     }
   }

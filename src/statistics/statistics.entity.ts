@@ -20,6 +20,8 @@ export class Statistics extends BaseMemberEntity {
   @Column({ name: "content", type: "json", nullable: true })
   content: Array<{
     title?: string;
+    /** Shown on the back of the card when it flips. */
+    description?: string;
     language_id: number;
   }>;
 

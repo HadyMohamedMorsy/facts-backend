@@ -17,6 +17,11 @@ class StaticPageContentItem {
 
   @IsOptional()
   @IsString()
+  @MaxLength(512)
+  subtitle?: string;
+
+  @IsOptional()
+  @IsString()
   body?: string;
 
   @IsOptional()
@@ -39,6 +44,7 @@ export class CreateStaticPageDto {
   @Type(() => StaticPageContentItem)
   content: Array<{
     title?: string;
+    subtitle?: string;
     body?: string;
     metaTitle?: string;
     metaDescription?: string;
@@ -48,6 +54,11 @@ export class CreateStaticPageDto {
   @IsString()
   @MaxLength(512)
   slug: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1024)
+  featuredImage?: string;
 
   @IsOptional()
   @IsNumber()

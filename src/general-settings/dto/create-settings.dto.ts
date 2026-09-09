@@ -208,6 +208,86 @@ export class ContentDto {
 
   @IsString()
   @IsOptional()
+  about_feat_5_l1?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_5_l2?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_5_body?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_5_image?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_6_l1?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_6_l2?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_6_body?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_6_image?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_7_l1?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_7_l2?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_7_body?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_7_image?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_8_l1?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_8_l2?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_8_body?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_8_image?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_9_l1?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_9_l2?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_9_body?: string;
+
+  @IsString()
+  @IsOptional()
+  about_feat_9_image?: string;
+
+  @IsString()
+  @IsOptional()
   management_feat_1_l1?: string;
 
   @IsString()

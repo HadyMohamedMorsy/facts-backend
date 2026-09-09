@@ -21,9 +21,15 @@ export class StaticPage extends BaseMemberEntity {
   @Column({ length: 512, unique: true })
   slug: string;
 
+  /** Banner background; the front end falls back to a default image. */
+  @Column({ type: "varchar", length: 1024, nullable: true, default: "" })
+  featuredImage: string;
+
   @Column({ name: "content", type: "json", nullable: true })
   content: Array<{
     title?: string;
+    /** Short line under the title in the banner. */
+    subtitle?: string;
     /** Rich text produced by the Quill editor in the admin. */
     body?: string;
     /** Falls back to `title` when left empty. */

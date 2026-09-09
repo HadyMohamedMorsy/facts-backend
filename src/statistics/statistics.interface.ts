@@ -4,6 +4,8 @@
 
 export interface StatisticsContentItem {
   title?: string;
+  /** Shown on the back of the card when it flips. */
+  description?: string;
   language_id: number;
 }
 

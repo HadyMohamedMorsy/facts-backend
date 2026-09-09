@@ -10,7 +10,14 @@ export class Banner extends BaseMemberEntity {
   @Column({ name: "content", type: "json", nullable: true })
   content: Array<{
     title: string;
+    /** Shown over the banner image. */
     short_description?: string;
+    /** Page intro, rendered under the banner in the page body. */
+    description?: string;
+    /** Title styling; all optional, the front end has a default for each. */
+    title_color?: string;
+    title_size?: string;
+    title_position?: string;
     language_id: number;
   }>;
 

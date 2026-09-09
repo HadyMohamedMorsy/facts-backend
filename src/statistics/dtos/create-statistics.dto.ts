@@ -18,6 +18,10 @@ class StatisticsContentItem {
   @MaxLength(256)
   title?: string;
 
+  @IsOptional()
+  @IsString()
+  description?: string;
+
   @IsNumber()
   language_id: number;
 }
@@ -26,7 +30,7 @@ export class CreateStatisticsDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => StatisticsContentItem)
-  content: Array<{ title?: string; language_id: number }>;
+  content: Array<{ title?: string; description?: string; language_id: number }>;
 
   @IsInt()
   @Type(() => Number)

@@ -77,6 +77,41 @@ const defaultContentItem = (lang: number, name: string, title: string) => ({
       ? "Recognized frameworks guide our quality and delivery."
       : "أطر معترف بها تقود الجودة والتنفيذ لدينا.",
   about_feat_4_image: "assets/media/about/vision.JPG",
+  about_feat_5_l1: lang === 1 ? "LEARNING THAT" : "تعلّم",
+  about_feat_5_l2: lang === 1 ? "TRAVELS WITH YOU." : "يرافقك دائمًا.",
+  about_feat_5_body:
+    lang === 1
+      ? "Flexible formats keep progress going wherever you work."
+      : "صيغ مرنة تحافظ على تقدمك أينما كنت تعمل.",
+  about_feat_5_image: "assets/media/about/about-image.jpg",
+  about_feat_6_l1: lang === 1 ? "PARTNERS WHO" : "شركاء",
+  about_feat_6_l2: lang === 1 ? "STAY WITH YOU." : "يبقون معك.",
+  about_feat_6_body:
+    lang === 1
+      ? "We support you well beyond the last session of a program."
+      : "ندعمك إلى ما بعد آخر جلسة في البرنامج.",
+  about_feat_6_image: "assets/media/about/IMG_5363.jpg",
+  about_feat_7_l1: lang === 1 ? "PRACTICE BEFORE" : "تدريب قبل",
+  about_feat_7_l2: lang === 1 ? "THE PRESSURE." : "الضغط.",
+  about_feat_7_body:
+    lang === 1
+      ? "Realistic scenarios prepare you for the work that follows."
+      : "سيناريوهات واقعية تجهّزك للعمل الذي يليها.",
+  about_feat_7_image: "assets/media/about/IMG_5403.jpg",
+  about_feat_8_l1: lang === 1 ? "PEOPLE MAKE" : "الأشخاص يصنعون",
+  about_feat_8_l2: lang === 1 ? "THE DIFFERENCE." : "الفرق.",
+  about_feat_8_body:
+    lang === 1
+      ? "Instructors combine academic depth with hands-on field experience."
+      : "مدربون يجمعون بين العمق الأكاديمي والخبرة الميدانية.",
+  about_feat_8_image: "assets/media/about/vision.JPG",
+  about_feat_9_l1: lang === 1 ? "RESULTS YOU" : "نتائج",
+  about_feat_9_l2: lang === 1 ? "CAN MEASURE." : "يمكن قياسها.",
+  about_feat_9_body:
+    lang === 1
+      ? "We track outcomes so progress is visible, not assumed."
+      : "نتابع النتائج ليكون التقدم واضحًا لا مفترضًا.",
+  about_feat_9_image: "assets/media/about/about-image.jpg",
   management_feat_1_l1: lang === 1 ? "LEADERSHIP WITH" : "قيادة",
   management_feat_1_l2: lang === 1 ? "PURPOSE." : "بهدف.",
   management_feat_1_body:
@@ -171,6 +206,26 @@ export async function seedGeneralSettings(dataSource: DataSource): Promise<void>
         item.about_feat_4_l2 == null ||
         item.about_feat_4_body == null ||
         item.about_feat_4_image == null ||
+        item.about_feat_5_l1 == null ||
+        item.about_feat_5_l2 == null ||
+        item.about_feat_5_body == null ||
+        item.about_feat_5_image == null ||
+        item.about_feat_6_l1 == null ||
+        item.about_feat_6_l2 == null ||
+        item.about_feat_6_body == null ||
+        item.about_feat_6_image == null ||
+        item.about_feat_7_l1 == null ||
+        item.about_feat_7_l2 == null ||
+        item.about_feat_7_body == null ||
+        item.about_feat_7_image == null ||
+        item.about_feat_8_l1 == null ||
+        item.about_feat_8_l2 == null ||
+        item.about_feat_8_body == null ||
+        item.about_feat_8_image == null ||
+        item.about_feat_9_l1 == null ||
+        item.about_feat_9_l2 == null ||
+        item.about_feat_9_body == null ||
+        item.about_feat_9_image == null ||
         item.management_feat_1_l1 == null ||
         item.management_feat_1_l2 == null ||
         item.management_feat_1_body == null ||
@@ -220,6 +275,26 @@ export async function seedGeneralSettings(dataSource: DataSource): Promise<void>
           about_feat_4_l2: item.about_feat_4_l2 ?? def.about_feat_4_l2 ?? "",
           about_feat_4_body: item.about_feat_4_body ?? def.about_feat_4_body ?? "",
           about_feat_4_image: item.about_feat_4_image ?? def.about_feat_4_image ?? "",
+          about_feat_5_l1: item.about_feat_5_l1 ?? def.about_feat_5_l1 ?? "",
+          about_feat_5_l2: item.about_feat_5_l2 ?? def.about_feat_5_l2 ?? "",
+          about_feat_5_body: item.about_feat_5_body ?? def.about_feat_5_body ?? "",
+          about_feat_5_image: item.about_feat_5_image ?? def.about_feat_5_image ?? "",
+          about_feat_6_l1: item.about_feat_6_l1 ?? def.about_feat_6_l1 ?? "",
+          about_feat_6_l2: item.about_feat_6_l2 ?? def.about_feat_6_l2 ?? "",
+          about_feat_6_body: item.about_feat_6_body ?? def.about_feat_6_body ?? "",
+          about_feat_6_image: item.about_feat_6_image ?? def.about_feat_6_image ?? "",
+          about_feat_7_l1: item.about_feat_7_l1 ?? def.about_feat_7_l1 ?? "",
+          about_feat_7_l2: item.about_feat_7_l2 ?? def.about_feat_7_l2 ?? "",
+          about_feat_7_body: item.about_feat_7_body ?? def.about_feat_7_body ?? "",
+          about_feat_7_image: item.about_feat_7_image ?? def.about_feat_7_image ?? "",
+          about_feat_8_l1: item.about_feat_8_l1 ?? def.about_feat_8_l1 ?? "",
+          about_feat_8_l2: item.about_feat_8_l2 ?? def.about_feat_8_l2 ?? "",
+          about_feat_8_body: item.about_feat_8_body ?? def.about_feat_8_body ?? "",
+          about_feat_8_image: item.about_feat_8_image ?? def.about_feat_8_image ?? "",
+          about_feat_9_l1: item.about_feat_9_l1 ?? def.about_feat_9_l1 ?? "",
+          about_feat_9_l2: item.about_feat_9_l2 ?? def.about_feat_9_l2 ?? "",
+          about_feat_9_body: item.about_feat_9_body ?? def.about_feat_9_body ?? "",
+          about_feat_9_image: item.about_feat_9_image ?? def.about_feat_9_image ?? "",
           management_feat_1_l1: item.management_feat_1_l1 ?? def.management_feat_1_l1 ?? "",
           management_feat_1_l2: item.management_feat_1_l2 ?? def.management_feat_1_l2 ?? "",
           management_feat_1_body:
