@@ -55,6 +55,13 @@ export class CreateMagazineDto {
   @Type(() => Number)
   orderIndex?: number;
 
+  /** Upload paths ("uploads/…") of files readers can download. */
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @MaxLength(1024, { each: true })
+  attachments?: string[] | null;
+
   createdBy: User;
   categories: Category[];
 }

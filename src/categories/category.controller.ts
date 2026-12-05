@@ -21,8 +21,8 @@ export class CategoryController
   public selectOptions(): Record<string, boolean> {
     return {
       id: true,
-      created_at: true,
-      updated_at: true,
+      createdAt: true,
+      updatedAt: true,
       content: true,
       categoryType: true,
       image: true,
@@ -81,12 +81,8 @@ export class CategoryController
   public async getBlogCategories() {
     return await this.service.findFront({
       query: {
+        // Categories have no sub-categories; joining one fails the whole query.
         filters: { categoryType: CategoryType.BLOG },
-        relations: {
-          subCategories: {
-            select: ["id", "name", "slug", "image", "description"],
-          },
-        },
         isPagination: "false",
       },
     });

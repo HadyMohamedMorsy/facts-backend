@@ -25,6 +25,7 @@ export class MagazineController
       slug: true,
       featuredImage: true,
       publicationDate: true,
+      attachments: true,
       orderIndex: true,
       isActive: true,
       createdAt: true,
@@ -50,6 +51,7 @@ export class MagazineController
         slug: create.slug,
         featuredImage: create.featuredImage,
         publicationDate: create.publicationDate,
+        attachments: create.attachments,
         orderIndex: create.orderIndex,
       },
       this.selectOptions(),
@@ -69,11 +71,19 @@ export class MagazineController
         slug: update.slug,
         featuredImage: update.featuredImage,
         publicationDate: update.publicationDate,
+        attachments: update.attachments,
         orderIndex: update.orderIndex,
       },
       this.selectOptions(),
       this.getRelationOptions(),
     );
+  }
+
+  // declared before ":slug", which would otherwise take "years" as a slug
+  @Get("years")
+  @Auth(AuthType.None)
+  async publicationYears() {
+    return this.service.getPublicationYears();
   }
 
   @Get(":slug")

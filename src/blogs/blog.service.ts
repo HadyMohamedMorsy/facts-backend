@@ -113,18 +113,21 @@ export class BlogsService
       throw new NotFoundException(`Blog with slug ${slug} not found`);
     }
 
-    const categoryIds = blog.categories.map(category => category.id);
-    const relatedBlogs = await this.repository
+    // The admin no longer sets categories on articles, so most have none: then
+    // any other published article is related. An empty IN () is invalid SQL.
+    const categoryIds = (blog.categories ?? []).map(category => category.id);
+    const relatedQuery = this.repository
       .createQueryBuilder("blog")
       .leftJoin("blog.categories", "categories")
       .addSelect(["categories.id", "categories.content"])
       .leftJoin("blog.createdBy", "createdBy")
       .addSelect(["createdBy.id", "createdBy.firstName", "createdBy.lastName"])
       .where("blog.id != :currentBlogId", { currentBlogId: blog.id })
-      .andWhere("blog.isPublished = :isPublished", { isPublished: true })
-      .andWhere("categories.id IN (:...categoryIds)", { categoryIds })
-      .take(2)
-      .getMany();
+      .andWhere("blog.isPublished = :isPublished", { isPublished: true });
+    if (categoryIds.length) {
+      relatedQuery.andWhere("categories.id IN (:...categoryIds)", { categoryIds });
+    }
+    const relatedBlogs = await relatedQuery.take(2).getMany();
 
     return {
       data: {

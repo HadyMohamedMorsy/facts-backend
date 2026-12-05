@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { BaseService } from "src/shared/base/base";
 import { CategoryType } from "src/shared/enum/global-enum";
@@ -22,17 +22,22 @@ export class CategoryService
     super(repository, apiFeaturesService);
   }
 
+  /**
+   * Unlinks the category from its blogs, then deletes it. Magazines link to
+   * categories through a join table that cascades on delete, so they need no
+   * step here; the magazines themselves are kept either way.
+   */
   override async delete({ id }: any) {
     const category = await this.repository.findOne({
       where: { id },
-      relations: ["products", "blogs"],
+      relations: ["blogs"],
     });
 
     if (!category) {
-      throw new Error("Category not found");
+      throw new NotFoundException("Category not found");
     }
 
-    if (category.blogs && category.blogs.length > 0) {
+    if (category.blogs?.length) {
       await this.repository
         .createQueryBuilder()
         .relation(Category, "blogs")

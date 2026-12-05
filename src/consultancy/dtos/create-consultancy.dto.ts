@@ -50,13 +50,15 @@ export class CreateConsultancyDto {
   @Type(() => ConsultancyContentItem)
   content: Array<{ title: string; short_description?: string; language_id: number }>;
 
+  /** Generated from the title when left out; the admin no longer asks for it. */
+  @IsOptional()
   @IsString()
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message:
       'A slug should be all small letters and uses only "-" and without spaces. For example "my-url"',
   })
   @MaxLength(512)
-  slug: string;
+  slug?: string;
 
   @IsString()
   featuredImage: string;
@@ -65,10 +67,11 @@ export class CreateConsultancyDto {
   @IsString()
   cardLogo?: string;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ConsultancyAccordionItemDto)
-  consultancy_accordion: Array<{
+  consultancy_accordion?: Array<{
     content: Array<{ accordion_title: string; description: string; language_id: number }>;
   }>;
 }

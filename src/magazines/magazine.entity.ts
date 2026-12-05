@@ -44,6 +44,10 @@ export class Magazine extends BaseMemberEntity {
   @Column({ name: "publication_date", type: "date", nullable: true })
   publicationDate?: string;
 
+  /** Upload paths of the issue's downloadable files (PDF, Word). */
+  @Column({ type: "json", nullable: true })
+  attachments?: string[] | null;
+
   @ManyToMany(() => Category)
   @JoinTable()
   categories: Category[];

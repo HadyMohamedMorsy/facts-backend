@@ -13,6 +13,21 @@ import { diskStorage } from "multer";
 import { extname } from "path";
 import { UploadsService } from "./uploads.service";
 
+/**
+ * The original name, made safe for a path, so a downloaded file keeps a
+ * readable name ("Issue-3.pdf") instead of the form field's. Multer reads
+ * multipart names as latin1, which garbles Arabic, so it is decoded first.
+ */
+function readableBaseName(originalName: string): string {
+  const decoded = Buffer.from(originalName ?? "", "latin1").toString("utf8");
+  return decoded
+    .slice(0, decoded.length - extname(decoded).length)
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
 @Controller("global-media")
 export class UploadsController {
   constructor(private readonly fileUploadService: UploadsService) {}
@@ -21,7 +36,7 @@ export class UploadsController {
   @UseInterceptors(
     AnyFilesInterceptor({
       limits: {
-        fileSize: 10485760, // 10MB (قبل الضغط)
+        fileSize: 52428800, // 50MB (قبل الضغط) — magazine PDFs run large
         files: 10,
       },
       fileFilter: (req, file, cb) => {
@@ -32,6 +47,8 @@ export class UploadsController {
           "image/webp",
           "application/pdf",
           "image/svg+xml",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ];
         if (allowedMimeTypes.includes(file.mimetype)) {
           cb(null, true);
@@ -43,9 +60,9 @@ export class UploadsController {
         destination: "./dist/uploads",
         filename: (req, file, cb) => {
           const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-          const ext = extname(file.originalname);
-          const fieldName = file.fieldname || "file";
-          cb(null, `${fieldName}-${uniqueSuffix}${ext}`);
+          const ext = extname(file.originalname).toLowerCase();
+          const base = readableBaseName(file.originalname) || "file";
+          cb(null, `${base}-${uniqueSuffix}${ext}`);
         },
       }),
     }),

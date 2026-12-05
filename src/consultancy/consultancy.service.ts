@@ -45,7 +45,7 @@ export class ConsultancyService
     const consultancy = await this.repository.save(
       this.repository.create({
         content: consultancyData.content,
-        slug: consultancyData.slug,
+        slug: consultancyData.slug || this.#generateSlug(consultancyData.content),
         featuredImage: consultancyData.featuredImage,
         cardLogo: consultancyData.cardLogo,
       }),
@@ -89,6 +89,22 @@ export class ConsultancyService
       }
     }
     return this.findOne(id, selectOptions, relations);
+  }
+
+  /**
+   * The column is unique and required, but nothing on the site links by slug
+   * any more, so it only has to be unique: the title in latin letters (empty
+   * for an Arabic-only title) plus a time-based suffix.
+   */
+  #generateSlug(content?: Array<{ title?: string; language_id?: number }>) {
+    const title = content?.find(c => c.language_id === 1)?.title ?? content?.[0]?.title ?? "";
+    const base = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+    const suffix = Date.now().toString(36);
+    return base ? `${base}-${suffix}` : `consultancy-${suffix}`;
   }
 
   async findBySlug(slug: string) {

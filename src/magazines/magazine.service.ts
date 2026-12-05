@@ -91,6 +91,21 @@ export class MagazineService
     return super.applyFilters(queryBuilder, columnFilters, customFilters);
   }
 
+  /**
+   * The years that have at least one issue, newest first, for the year filter
+   * on the magazine page. Same rows the listing shows, so every year offered
+   * matches something.
+   */
+  async getPublicationYears() {
+    const rows: { year: string | number }[] = await this.repository
+      .createQueryBuilder("e")
+      .select("DISTINCT EXTRACT(YEAR FROM e.publicationDate)::int", "year")
+      .where("e.publicationDate IS NOT NULL")
+      .orderBy("year", "DESC")
+      .getRawMany();
+    return { data: rows.map(row => Number(row.year)) };
+  }
+
   async findBySlug(slug: string) {
     const magazine = await this.repository.findOne({
       where: { slug },
