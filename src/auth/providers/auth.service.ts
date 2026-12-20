@@ -1,4 +1,10 @@
-import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+  forwardRef,
+} from "@nestjs/common";
 import { ConfigType } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { Role, UserStatus } from "src/shared/enum/global-enum";
@@ -8,6 +14,7 @@ import { FacebookOAuthCallbackDto } from "../dtos/facebook-oauth.dto";
 import { ForgetPasswordDto } from "../dtos/forget-password.dto";
 import { GoogleOAuthCallbackDto } from "../dtos/google-oauth.dto";
 import { RegisterDto } from "../dtos/register.dto";
+import { UserDto } from "src/users/dtos/create.dto";
 import { ResetPasswordDto } from "../dtos/reset-password.dto";
 import { SignInDto } from "../dtos/signin.dto";
 import { ActiveUserData } from "../interfaces/active-user-data.interface";
@@ -54,23 +61,23 @@ export class AuthService {
     // Check if user already exists
     const existingUser = await this.usersService.findByEmail(registerDto.email);
     if (existingUser) {
-      throw new UnauthorizedException("User with this email already exists");
+      throw new ConflictException("User with this email already exists");
     }
+    await this.usersService.checkUnique(registerDto.username, registerDto.phoneNumber);
 
-    const hashedPassword = await this.hashingProvider.hashPassword(registerDto.password);
-
-    const userData = {
-      ...registerDto,
-      password: hashedPassword,
-      role: Role.CUSTOMER,
-      phoneNumber: registerDto.phoneNumber.slice(1),
+    const { firstName, lastName, username, email, phoneNumber, birthOfDate } = registerDto;
+    const user = await this.usersService.create({
+      firstName,
+      lastName,
+      username,
+      email,
+      phoneNumber,
+      birthOfDate: birthOfDate || null,
+      password: await this.hashingProvider.hashPassword(registerDto.password),
+      role: Role.STUDENT,
       type: UserStatus.CUSTOMER,
       createdBy: null,
-    };
-
-    delete userData.password_confirmation;
-
-    const user = await this.usersService.create(userData);
+    } as UserDto);
     return await this.generateTokensProvider.generateTokens(user);
   }
 

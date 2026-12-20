@@ -6,14 +6,16 @@ import { ApplicantEducationRelationMiddleware } from "./applicant-education-rela
 import { ApplicantEducationController } from "./applicant-education.controller";
 import { ApplicantEducation } from "./applicant-education.entity";
 import { ApplicantEducationService } from "./applicant-education.service";
+import { ApplicantEducationSubscriber } from "./applicant-education.subscriber";
 
 @Module({
-  imports: [
-    FilterDateModule,
-    TypeOrmModule.forFeature([ApplicantEducation, Education]),
-  ],
+  imports: [FilterDateModule, TypeOrmModule.forFeature([ApplicantEducation, Education])],
   controllers: [ApplicantEducationController],
-  providers: [ApplicantEducationService, ApplicantEducationRelationMiddleware],
+  providers: [
+    ApplicantEducationService,
+    ApplicantEducationRelationMiddleware,
+    ApplicantEducationSubscriber,
+  ],
   exports: [ApplicantEducationService],
 })
 export class ApplicantEducationModule {

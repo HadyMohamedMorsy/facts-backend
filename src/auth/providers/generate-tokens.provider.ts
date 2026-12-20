@@ -46,11 +46,14 @@ export class GenerateTokensProvider {
       this.signToken(user.id, null),
     ]);
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password, googleId, facebookId, ...safeUser } = user;
+
     return {
       access_token,
       refreshToken,
       token_type: "Bearer",
-      user,
+      user: safeUser,
     };
   }
 }

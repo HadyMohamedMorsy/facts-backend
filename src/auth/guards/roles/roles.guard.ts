@@ -2,6 +2,7 @@
 // src/common/guards/roles.guard.ts
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
+import { REQUEST_USER_KEY } from "src/auth/constants/auth.constants";
 import { ROLES_KEY } from "src/shared/decorators/roles.decorator";
 import { UserService } from "src/users/user.service";
 
@@ -20,12 +21,14 @@ export class RolesGuard implements CanActivate {
 
     if (!requiredRoles) return true;
     const request = context.switchToHttp().getRequest();
-    const userId = request.headers["user-id"];
-    const user = await this.userService.findOne(+userId);
+    const userId = Number(request[REQUEST_USER_KEY]?.sub);
+    if (!userId) throw new ForbiddenException("Access denied: not signed in");
+
+    const user = await this.userService.findOne(userId);
 
     if (!user) throw new ForbiddenException("Access denied: User not found");
     if (!user.role) throw new ForbiddenException("Access denied: User has no role assigned");
-    if (!user || !user.role) return false;
+    if (user.isActive === false) throw new ForbiddenException("Access denied: account disabled");
 
     if (!requiredRoles.includes(user.role)) {
       throw new ForbiddenException(

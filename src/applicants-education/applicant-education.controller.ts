@@ -1,9 +1,11 @@
 import { Body, Controller, Post, Put, Req } from "@nestjs/common";
 import { BaseController } from "src/shared/base/base.controller";
+import { ActiveUser } from "src/shared/decorators/active-user.decorator";
 import { Roles } from "src/shared/decorators/roles.decorator";
 import { RelationOptions, SelectOptions } from "src/shared/interfaces/query.interface";
 import { ApplicantEducation } from "./applicant-education.entity";
 import { ApplicantEducationService } from "./applicant-education.service";
+import { ApplyDto } from "./dtos/apply.dto";
 import { CreateApplicantEducationDto } from "./dtos/create-applicant-education.dto";
 import { PatchApplicantEducationDto } from "./dtos/patch-applicant-education.dto";
 
@@ -24,6 +26,8 @@ export class ApplicantEducationController
     return {
       id: true,
       isActive: true,
+      activatedAt: true,
+      amountPaid: true,
       createdAt: true,
       updatedAt: true,
     };
@@ -45,6 +49,11 @@ export class ApplicantEducationController
     };
   }
 
+  @Post("/apply")
+  public async apply(@ActiveUser("sub") userId: number, @Body() body: ApplyDto) {
+    return { data: await this.service.apply(+userId, body.educationId) };
+  }
+
   @Post("/store")
   @Roles("CEO", "TECH_SUPPORT", "STORE_MANAGER", "SUPER_ADMIN", "CONTENT_MANAGER", "SYSTEM_ADMIN")
   public async create(@Body() create: CreateApplicantEducationDto, @Req() req: Request) {
@@ -53,6 +62,7 @@ export class ApplicantEducationController
         createdBy: req["createdBy"],
         education: req["education"],
         isActive: create.isActive ?? false,
+        amountPaid: create.amountPaid,
       },
       this.selectOptions(),
       this.getRelationOptions(),
@@ -66,6 +76,7 @@ export class ApplicantEducationController
       {
         id: update.id,
         isActive: update.isActive,
+        amountPaid: update.amountPaid,
         education: req["education"],
       },
       this.selectOptions(),

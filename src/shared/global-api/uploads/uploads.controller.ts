@@ -11,22 +11,8 @@ import {
 import { AnyFilesInterceptor, FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
+import { readableBaseName } from "./file-name";
 import { UploadsService } from "./uploads.service";
-
-/**
- * The original name, made safe for a path, so a downloaded file keeps a
- * readable name ("Issue-3.pdf") instead of the form field's. Multer reads
- * multipart names as latin1, which garbles Arabic, so it is decoded first.
- */
-function readableBaseName(originalName: string): string {
-  const decoded = Buffer.from(originalName ?? "", "latin1").toString("utf8");
-  return decoded
-    .slice(0, decoded.length - extname(decoded).length)
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
 
 @Controller("global-media")
 export class UploadsController {

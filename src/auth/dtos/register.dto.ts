@@ -12,10 +12,12 @@ import { Match } from "src/users/dtos/custom/match-password";
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(96)
   firstName: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(96)
   lastName?: string;
 
   @IsString()
@@ -28,10 +30,12 @@ export class RegisterDto {
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(96)
   username: string;
 
   @IsString()
   @IsNotEmpty()
+  @Matches(/^\d{8,11}$/, { message: "Phone number must be 8 to 11 digits" })
   phoneNumber: string;
 
   @IsString()

@@ -56,6 +56,7 @@ export class EducationService
         thumbnail: educationData.thumbnail,
         courseFile: educationData.courseFile,
         advisorContactLink: educationData.advisorContactLink,
+        price: educationData.price ?? null,
         education_topics: educationData.education_topics,
       }),
     );

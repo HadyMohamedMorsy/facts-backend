@@ -32,6 +32,13 @@ export class SignInProvider {
 
   public async signIn(signInDto: SignInDto) {
     const user = await this.usersService.findOneByEmail(signInDto.email);
+    user.password = await this.usersService.findPasswordHash(user.id);
+    if (!user.password) {
+      throw new UnauthorizedException("Password does not match");
+    }
+    if (user.isActive === false) {
+      throw new UnauthorizedException("This account has been disabled");
+    }
     let isEqual = false;
 
     try {

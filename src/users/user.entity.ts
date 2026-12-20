@@ -5,7 +5,7 @@ import {
   Entity,
   ManyToOne,
   PrimaryGeneratedColumn,
-  UpdateDateColumn
+  UpdateDateColumn,
 } from "typeorm";
 
 @Entity()
@@ -37,7 +37,7 @@ export class User {
   })
   username: string;
 
-  @Column({ type: "enum", enum: Role, default: Role.SUPER_ADMIN })
+  @Column({ type: "enum", enum: Role, default: Role.STUDENT })
   role: Role;
 
   @Column({ unique: true, length: 11, name: "phone_number" })
@@ -46,7 +46,7 @@ export class User {
   @Column({ nullable: true })
   avatar: string;
 
-  @Column({ type: "date", name: "birth_of_date" })
+  @Column({ type: "date", name: "birth_of_date", nullable: true })
   birthOfDate: Date;
 
   @Column({
@@ -61,6 +61,7 @@ export class User {
     type: "varchar",
     length: 96,
     nullable: true,
+    select: false,
   })
   password: string;
 

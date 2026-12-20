@@ -22,6 +22,8 @@ import { BlogModule } from "./blogs/blog.module";
 import { CategoryModule } from "./categories/category.module";
 import { ContactUsModule } from "./contact-us/contact-us.module";
 import { ConsultancyModule } from "./consultancy/consultancy.module";
+import { CurriculumModule } from "./curriculum/curriculum.module";
+import { LearningModule } from "./learning/learning.module";
 import { EducationModule } from "./educations/education.module";
 import { ExerciseModule } from "./exercises/exercise.module";
 import { StaticPageModule } from "./static-pages/static-page.module";
@@ -81,6 +83,8 @@ const ENV = process.env.NODE_ENV;
     ContactUsModule,
     ConsultancyModule,
     EducationModule,
+    CurriculumModule,
+    LearningModule,
     ExerciseModule,
     StaticPageModule,
     EmployerModule,

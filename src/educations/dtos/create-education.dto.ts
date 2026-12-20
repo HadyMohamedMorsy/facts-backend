@@ -6,6 +6,7 @@ import {
   IsString,
   Matches,
   MaxLength,
+  Min,
   MinLength,
   ValidateNested,
 } from "class-validator";
@@ -121,6 +122,12 @@ export class CreateEducationDto {
   @IsOptional()
   @IsString()
   advisorContactLink?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  price?: number | null;
 
   @IsOptional()
   @IsArray()

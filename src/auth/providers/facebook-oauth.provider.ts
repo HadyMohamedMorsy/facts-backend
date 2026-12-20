@@ -55,7 +55,7 @@ export class FacebookOAuthProvider {
       lastName: facebookData.lastName,
       avatar: facebookData.avatar || null,
       facebookId: facebookData.facebookId,
-      role: Role.CUSTOMER, // Default role for Facebook users
+      role: Role.STUDENT,
       type: UserStatus.CUSTOMER,
       isActive: true,
       // Generate a random password for Facebook users (they won't use it)

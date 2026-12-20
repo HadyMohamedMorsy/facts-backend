@@ -46,6 +46,8 @@ export enum Role {
   WHOLESALE_CUSTOMER = "WHOLESALE_CUSTOMER",
   CUSTOMER = "CUSTOMER",
   TECH_SUPPORT = "TECH_SUPPORT",
+  STUDENT = "STUDENT",
+  INSTRUCTOR = "INSTRUCTOR",
 }
 
 export enum CategoryType {
@@ -68,3 +70,6 @@ export enum Gender {
   MALE = "male",
   FEMALE = "female",
 }
+
+export const LEARNER_ROLES: Role[] = [Role.CUSTOMER, Role.STUDENT, Role.INSTRUCTOR];
+export const ACCOUNT_ROLES = [Role.STUDENT, Role.INSTRUCTOR] as const;

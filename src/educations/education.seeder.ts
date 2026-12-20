@@ -16,9 +16,63 @@ export async function seedEducations(dataSource: DataSource): Promise<void> {
   }
 
   const data = [
-    { slug: "course-basics", featuredImage: getRandomImage(600, 400, 90), thumbnail: getRandomImage(300, 200, 91), content: [{ title: "Basics Course", short_description: "Introduction", intro_description: "Get started", language_id: 1 }, { title: "دورة الأساسيات", short_description: "مقدمة", intro_description: "ابدأ معنا", language_id: 2 }] },
-    { slug: "course-advanced", featuredImage: getRandomImage(600, 400, 92), thumbnail: getRandomImage(300, 200, 93), content: [{ title: "Advanced Course", short_description: "Deep dive", intro_description: "Next level", language_id: 1 }, { title: "دورة متقدمة", short_description: "تعمق", intro_description: "المستوى التالي", language_id: 2 }] },
-    { slug: "course-pro", featuredImage: getRandomImage(600, 400, 94), thumbnail: getRandomImage(300, 200, 95), content: [{ title: "Pro Course", short_description: "Expert level", intro_description: "For professionals", language_id: 1 }, { title: "دورة احترافية", short_description: "مستوى خبير", intro_description: "للمحترفين", language_id: 2 }] },
+    {
+      slug: "course-basics",
+      featuredImage: getRandomImage(600, 400, 90),
+      thumbnail: getRandomImage(300, 200, 91),
+      content: [
+        {
+          title: "Basics Course",
+          short_description: "Introduction",
+          intro_description: "Get started",
+          language_id: 1,
+        },
+        {
+          title: "دورة الأساسيات",
+          short_description: "مقدمة",
+          intro_description: "ابدأ معنا",
+          language_id: 2,
+        },
+      ],
+    },
+    {
+      slug: "course-advanced",
+      featuredImage: getRandomImage(600, 400, 92),
+      thumbnail: getRandomImage(300, 200, 93),
+      content: [
+        {
+          title: "Advanced Course",
+          short_description: "Deep dive",
+          intro_description: "Next level",
+          language_id: 1,
+        },
+        {
+          title: "دورة متقدمة",
+          short_description: "تعمق",
+          intro_description: "المستوى التالي",
+          language_id: 2,
+        },
+      ],
+    },
+    {
+      slug: "course-pro",
+      featuredImage: getRandomImage(600, 400, 94),
+      thumbnail: getRandomImage(300, 200, 95),
+      content: [
+        {
+          title: "Pro Course",
+          short_description: "Expert level",
+          intro_description: "For professionals",
+          language_id: 1,
+        },
+        {
+          title: "دورة احترافية",
+          short_description: "مستوى خبير",
+          intro_description: "للمحترفين",
+          language_id: 2,
+        },
+      ],
+    },
   ].filter(d => toCreate.includes(d.slug));
 
   const entities = repo.create(data);

@@ -87,6 +87,7 @@ export class LanguageController implements SelectOptions, RelationOptions {
   }
 
   @Delete("/delete")
+  @Roles("CEO", "TECH_SUPPORT", "STORE_MANAGER", "SUPER_ADMIN", "CONTENT_MANAGER", "SYSTEM_ADMIN")
   async delete(@Body() id: number) {
     return this.service.delete(id);
   }

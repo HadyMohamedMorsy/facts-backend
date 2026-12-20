@@ -1,6 +1,8 @@
 import { ApplicantEducation } from "src/applicants-education/applicant-education.entity";
 import { BaseMemberEntity } from "src/shared/entities/base.entity";
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { User } from "src/users/user.entity";
+import { money } from "src/shared/entities/money.transformer";
+import { Column, Entity, JoinTable, ManyToMany, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { EducationAccordion } from "./education-accordion.entity";
 import { EducationDetails } from "./education-details.entity";
 
@@ -35,6 +37,9 @@ export class Education extends BaseMemberEntity {
   @Column({ type: "text", nullable: true })
   advisorContactLink?: string;
 
+  @Column({ type: "numeric", precision: 10, scale: 2, nullable: true, transformer: money })
+  price?: number | null;
+
   @Column({ name: "education_topics", type: "json", nullable: true })
   education_topics?: Array<{
     content: Array<{
@@ -59,4 +64,8 @@ export class Education extends BaseMemberEntity {
     cascade: true,
   })
   education_details: EducationDetails[];
+
+  @ManyToMany(() => User)
+  @JoinTable({ name: "education_instructors" })
+  instructors: User[];
 }

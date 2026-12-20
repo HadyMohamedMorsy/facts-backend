@@ -1,11 +1,18 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { LanguageService } from "src/language/language.service";
-import { Role, UserStatus } from "src/shared/enum/global-enum";
 import { BaseService } from "src/shared/base/base";
+import { LEARNER_ROLES, Role, UserStatus } from "src/shared/enum/global-enum";
 import { APIFeaturesService } from "src/shared/filters/filter.service";
 import { ICrudService } from "src/shared/interfaces/crud-service.interface";
-import { ILike, Repository } from "typeorm";
+import { FindOptionsWhere, ILike, Repository } from "typeorm";
+import { UpdateAccountDto } from "./dtos/account.dto";
 import { UserDto } from "./dtos/create.dto";
 import { PatchUserDto } from "./dtos/patch.dto";
 import { User } from "./user.entity";
@@ -29,6 +36,16 @@ export class UserService
       throw new UnauthorizedException(`${email} not found`);
     }
     return user;
+  }
+
+  public async findPasswordHash(id: number): Promise<string | null> {
+    const row = await this.repository
+      .createQueryBuilder("u")
+      .select("u.id")
+      .addSelect("u.password")
+      .where("u.id = :id", { id })
+      .getOne();
+    return row?.password ?? null;
   }
 
   public async searchUsers(query: string) {
@@ -98,11 +115,69 @@ export class UserService
         "u.role",
         "u.type",
         "u.isActive",
+        "u.createdAt",
       ])
       .where("u.type = :type", { type: UserStatus.CUSTOMER })
-      .andWhere("u.role = :role", { role: Role.CUSTOMER })
-      .andWhere("u.isActive = :isActive", { isActive: true })
+      .andWhere("u.role IN (:...roles)", { roles: LEARNER_ROLES })
       .orderBy("u.createdAt", "DESC")
       .getMany();
+  }
+
+  public async checkUnique(username?: string, phoneNumber?: string, exceptId?: number) {
+    if (username && (await this.isTaken({ username }, exceptId))) {
+      throw new ConflictException("This username is already taken");
+    }
+    if (phoneNumber && (await this.isTaken({ phoneNumber }, exceptId))) {
+      throw new ConflictException("This phone number is already registered");
+    }
+  }
+
+  private async isTaken(where: FindOptionsWhere<User>, exceptId?: number) {
+    const user = await this.repository.findOne({ where, select: { id: true } });
+    return !!user && user.id !== exceptId;
+  }
+
+  public async changeRole(id: number, role: Role) {
+    const user = await this.findOne(id);
+    if (!LEARNER_ROLES.includes(user.role)) {
+      throw new BadRequestException("Only site accounts can be a student or an instructor");
+    }
+    await this.repository.update(id, { role });
+    return { id, role };
+  }
+
+  public async getAccount(id: number) {
+    const user = await this.repository.findOne({
+      where: { id },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        username: true,
+        email: true,
+        phoneNumber: true,
+        avatar: true,
+        birthOfDate: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+      },
+    });
+    if (!user) throw new NotFoundException("User not found");
+    return user;
+  }
+
+  public async updateAccount(id: number, data: UpdateAccountDto) {
+    const { firstName, lastName, username, phoneNumber, avatar, birthOfDate } = data;
+    await this.checkUnique(username, phoneNumber, id);
+    await this.repository.update(id, {
+      firstName,
+      lastName,
+      username,
+      phoneNumber,
+      avatar,
+      birthOfDate,
+    });
+    return this.getAccount(id);
   }
 }

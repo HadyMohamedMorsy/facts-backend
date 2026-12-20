@@ -55,7 +55,7 @@ export class GoogleOAuthProvider {
       lastName: googleData.lastName,
       avatar: googleData.avatar || null,
       googleId: googleData.googleId,
-      role: Role.CUSTOMER, // Default role for Google users
+      role: Role.STUDENT,
       type: UserStatus.CUSTOMER,
       isActive: true,
       // Generate a random password for Google users (they won't use it)

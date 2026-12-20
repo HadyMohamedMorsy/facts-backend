@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, Put, Req } from "@nestjs/common";
 import { BaseController } from "src/shared/base/base.controller";
 import { Roles } from "src/shared/decorators/roles.decorator";
 import { RelationOptions, SelectOptions } from "src/shared/interfaces/query.interface";
+import { ChangeRoleDto } from "./dtos/account.dto";
 import { UserDto } from "./dtos/create.dto";
 import { PatchUserDto } from "./dtos/patch.dto";
 import { UpdatePasswordDto } from "./dtos/update-password.dto";
@@ -94,6 +95,12 @@ export class UserController
       id: true,
       isActive: true,
     });
+  }
+
+  @Put("/change-role")
+  @Roles("CEO", "TECH_SUPPORT", "STORE_MANAGER", "SUPER_ADMIN", "CONTENT_MANAGER", "SYSTEM_ADMIN")
+  public async changeRole(@Body() body: ChangeRoleDto) {
+    return { data: await this.service.changeRole(body.id, body.role) };
   }
 
   @Put("/update-password")
