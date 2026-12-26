@@ -6,6 +6,15 @@ export const LESSON_TYPES = ["lesson", "assignment", "quiz"] as const;
 export type LessonType = (typeof LESSON_TYPES)[number];
 export const GATED_TYPES: LessonType[] = ["assignment", "quiz"];
 
+export const LESSON_KINDS = {
+  quiz: ["mcq", "first_exam", "second_exam"],
+  assignment: ["essay", "fiction", "video"],
+} as const;
+export type LessonKind = (typeof LESSON_KINDS)[keyof typeof LESSON_KINDS][number];
+
+export const kindOf = ({ type, kind }: Pick<Lesson, "type" | "kind">): LessonKind | null =>
+  type === "lesson" ? null : (kind ?? LESSON_KINDS[type][0]);
+
 export const mustRead = (lesson: Pick<Lesson, "type" | "readFirst" | "videoUrl" | "content">) =>
   lesson.type === "lesson" &&
   lesson.readFirst &&
@@ -47,6 +56,13 @@ export class Lesson extends BaseMemberEntity {
 
   @Column({ type: "varchar", length: 20, default: "lesson" })
   type: LessonType;
+
+  @Column({ type: "varchar", length: 20, nullable: true })
+  kind?: LessonKind | null;
+
+  /** the post the student answers on social media (FACTS or Fiction) */
+  @Column({ type: "text", nullable: true })
+  postUrl?: string | null;
 
   @Column({ type: "int", nullable: true })
   maxScore?: number | null;

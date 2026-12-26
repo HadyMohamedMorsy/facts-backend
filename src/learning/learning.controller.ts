@@ -16,6 +16,7 @@ import {
 import { AnyFilesInterceptor } from "@nestjs/platform-express";
 import { Response } from "express";
 import {
+  isViewOnly,
   removeSubmissionFiles,
   SUBMISSION_FILE_PREFIX,
   submissionUpload,
@@ -46,7 +47,9 @@ export class LearningController {
     @Res() res: Response,
   ) {
     const { path, name } = await this.service.lessonFile(lessonId, file, authorization);
-    res.download(path, name);
+    if (!isViewOnly(path)) return res.download(path, name);
+    res.set({ "Cache-Control": "no-store", "Content-Disposition": "inline" });
+    res.sendFile(path);
   }
 
   @Post("assignments/:lessonId/files")
@@ -99,6 +102,22 @@ export class LearningController {
     res.download(path, name);
   }
 
+  @Get("tasks")
+  async tasks(@ActiveUser("sub") userId: number) {
+    return { data: await this.service.tasks(+userId) };
+  }
+
+  @Get("certificates")
+  async certificates(@ActiveUser("sub") userId: number) {
+    return { data: await this.service.certificates(+userId) };
+  }
+
+  @Get("certificates/:code")
+  @Auth(AuthType.None)
+  async certificate(@Param("code") code: string) {
+    return { data: await this.service.certificate(code) };
+  }
+
   @Get("dashboard")
   async dashboard(@ActiveUser("sub") userId: number) {
     return { data: await this.service.dashboard(+userId) };
@@ -116,7 +135,7 @@ export class LearningController {
 
   @Put("lessons/:id/read")
   async markRead(@ActiveUser("sub") userId: number, @Param("id", ParseIntPipe) id: number) {
-    return this.service.markRead(userId, id);
+    return { data: await this.service.markRead(+userId, id) };
   }
 
   @Put("progress")

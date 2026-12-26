@@ -14,6 +14,7 @@ import jwtConfig from "./auth/config/jwt.config";
 import { AccessTokenGuard } from "./auth/guards/access-token/access-token.guard";
 import { AuthenticationGuard } from "./auth/guards/authentication/authentication.guard";
 import { RolesGuard } from "./auth/guards/roles/roles.guard";
+import { AnnouncementModule } from "./announcements/announcement.module";
 import { ApplicantEducationModule } from "./applicants-education/applicant-education.module";
 import { ApplicantGraduatesModule } from "./applicants-graduates/applicant-graduates.module";
 import { ApplicantJobModule } from "./applicants-job/applicant-job.module";
@@ -76,6 +77,7 @@ const ENV = process.env.NODE_ENV;
     GallaryModule,
     AuthModule,
     AdvertisementModule,
+    AnnouncementModule,
     ApplicantEducationModule,
     ApplicantGraduatesModule,
     ApplicantJobModule,

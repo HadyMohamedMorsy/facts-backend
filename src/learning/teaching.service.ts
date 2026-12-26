@@ -266,6 +266,7 @@ export class TeachingService {
           passScore: true,
           maxAttempts: true,
           type: true,
+          kind: true,
           questions: true,
           section: { id: true, education: { id: true, slug: true, content: true } },
         },

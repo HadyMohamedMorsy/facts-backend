@@ -9,13 +9,14 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Matches,
   Max,
   MaxLength,
   Min,
   ValidateNested,
 } from "class-validator";
-import { LESSON_TYPES, LessonType } from "../lesson.entity";
+import { LESSON_KINDS, LESSON_TYPES, LessonKind, LessonType } from "../lesson.entity";
 
 class QuestionDto {
   @IsString()
@@ -94,6 +95,12 @@ export class LessonDto {
   @IsInt()
   sectionId?: number;
 
+  /** put the new lesson right after this one */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  afterId?: number | null;
+
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })
@@ -118,6 +125,15 @@ export class LessonDto {
   @IsOptional()
   @IsIn(LESSON_TYPES)
   type?: LessonType;
+
+  @IsOptional()
+  @IsIn(Object.values(LESSON_KINDS).flat())
+  kind?: LessonKind | null;
+
+  @IsOptional()
+  @IsUrl({ protocols: ["https"], require_protocol: true })
+  @MaxLength(500)
+  postUrl?: string | null;
 
   @IsOptional()
   @Type(() => Number)

@@ -23,13 +23,16 @@ const ALLOWED = new Set([
   ".webp",
 ]);
 
-function privateStore(folder: string, prefix: string) {
+export const VIEW_ONLY = new Set([".pdf", ".docx", ".jpg", ".jpeg", ".png", ".webp"]);
+export const isViewOnly = (file: string) => VIEW_ONLY.has(extname(file).toLowerCase());
+
+function privateStore(folder: string, prefix: string, allowed = ALLOWED) {
   const dir = join(process.cwd(), "dist", "uploads", folder);
 
   const upload = (maxMb: number, maxFiles: number, owner = false): MulterOptions => ({
     limits: { fileSize: maxMb * 1024 * 1024, files: maxFiles },
     fileFilter: (req, file, cb) =>
-      ALLOWED.has(extname(file.originalname).toLowerCase())
+      allowed.has(extname(file.originalname).toLowerCase())
         ? cb(null, true)
         : cb(new BadRequestException("Invalid file type"), false),
     storage: diskStorage({
@@ -59,7 +62,11 @@ function privateStore(folder: string, prefix: string) {
   return { prefix, upload, path, remove };
 }
 
-const lessons = privateStore(".lessons", "lesson-files/");
+const lessons = privateStore(
+  ".lessons",
+  "lesson-files/",
+  new Set([...ALLOWED].filter(ext => ext !== ".doc")),
+);
 export const LESSON_FILE_PREFIX = lessons.prefix;
 export const lessonUpload = lessons.upload(50, 10);
 export const lessonFilePath = lessons.path;

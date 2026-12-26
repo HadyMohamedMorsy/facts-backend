@@ -6,6 +6,7 @@ import { Lesson } from "src/curriculum/lesson.entity";
 import { Education } from "src/educations/education.entity";
 import { User } from "src/users/user.entity";
 import { AssignmentSubmission } from "./assignment-submission.entity";
+import { Certificate } from "./certificate.entity";
 import { LearningController } from "./learning.controller";
 import { LearningService } from "./learning.service";
 import { LessonComment } from "./lesson-comment.entity";
@@ -28,6 +29,7 @@ import { TeachingService } from "./teaching.service";
       ApplicantEducation,
       User,
       AssignmentSubmission,
+      Certificate,
     ]),
   ],
   controllers: [LearningController, TeachingController, ReportsController],

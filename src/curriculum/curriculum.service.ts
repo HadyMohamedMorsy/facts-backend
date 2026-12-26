@@ -18,7 +18,7 @@ import {
   removeLessonFiles,
   removeSubmissionFiles,
 } from "./lesson-files";
-import { Lesson } from "./lesson.entity";
+import { Lesson, LESSON_KINDS, LessonKind } from "./lesson.entity";
 
 @Injectable()
 export class CurriculumService {
@@ -91,6 +91,7 @@ export class CurriculumService {
     {
       id,
       sectionId,
+      afterId,
       content,
       videoUrl,
       attachments,
@@ -98,6 +99,8 @@ export class CurriculumService {
       isPreview,
       readFirst,
       type = "lesson",
+      kind,
+      postUrl,
       maxScore,
       passScore,
       maxAttempts,
@@ -125,6 +128,9 @@ export class CurriculumService {
       throw new BadRequestException("Pass score can't be above the max score");
     }
 
+    const kinds: readonly LessonKind[] = type === "lesson" ? [] : LESSON_KINDS[type];
+    const lessonKind = kinds.includes(kind) ? kind : (kinds[0] ?? null);
+
     const data = {
       content,
       videoUrl: assignment ? null : videoUrl,
@@ -133,6 +139,8 @@ export class CurriculumService {
       isPreview,
       readFirst: readFirst ?? true,
       type,
+      kind: lessonKind,
+      postUrl: lessonKind === "fiction" ? (postUrl ?? null) : null,
       maxScore: max,
       passScore: pass,
       maxAttempts: assignment ? (maxAttempts ?? null) : null,
@@ -146,8 +154,17 @@ export class CurriculumService {
       removeLessonFiles(old.attachments?.filter(ref => !attachments?.includes(ref)));
       return this.#findLesson(id);
     }
-    const count = await this.lessons.count({ where: { section: { id: sectionId } } });
-    return this.lessons.save({ ...data, sort: count, section: { id: sectionId } });
+    const others = await this.lessons.find({
+      where: { section: { id: sectionId } },
+      select: { id: true },
+      order: { sort: "ASC", id: "ASC" },
+    });
+    const after = others.findIndex(l => l.id === afterId);
+    const sort = after < 0 ? others.length : after + 1;
+    await Promise.all(
+      others.map((l, i) => this.lessons.update(l.id, { sort: i < sort ? i : i + 1 })),
+    );
+    return this.lessons.save({ ...data, sort, section: { id: sectionId } });
   }
 
   #cleanQuestions(questions: LessonDto["questions"]) {

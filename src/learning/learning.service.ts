@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { InjectRepository } from "@nestjs/typeorm";
+import { randomBytes } from "crypto";
 import { ApplicantEducation } from "src/applicants-education/applicant-education.entity";
 import { CourseSection } from "src/curriculum/course-section.entity";
 import {
@@ -17,12 +18,12 @@ import {
   SUBMISSION_FILE_PREFIX,
   submissionFilePath,
 } from "src/curriculum/lesson-files";
-import { GATED_TYPES, Lesson, mustRead } from "src/curriculum/lesson.entity";
+import { GATED_TYPES, kindOf, Lesson, mustRead } from "src/curriculum/lesson.entity";
 import { Education } from "src/educations/education.entity";
 import { LEARNER_ROLES } from "src/shared/enum/global-enum";
 import { downloadName } from "src/shared/global-api/uploads/file-name";
 import { User } from "src/users/user.entity";
-import { IsNull, Repository } from "typeorm";
+import { In, IsNull, Repository } from "typeorm";
 import { AssignmentSubmission } from "./assignment-submission.entity";
 import {
   CommentDto,
@@ -31,6 +32,7 @@ import {
   QuizAnswersDto,
   SubmitAssignmentDto,
 } from "./dto/learning.dto";
+import { Certificate } from "./certificate.entity";
 import { cleanAnswers, gradeQuiz, setCompleted } from "./grading";
 import { LessonComment } from "./lesson-comment.entity";
 import { LessonNote } from "./lesson-note.entity";
@@ -53,6 +55,7 @@ const SUBMISSION = {
   answers: true,
   results: true,
 };
+const isImage = (file: string) => /\.(jpe?g|png|webp)$/i.test(file);
 const DAY = 24 * 60 * 60 * 1000;
 
 @Injectable()
@@ -71,6 +74,7 @@ export class LearningService {
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(AssignmentSubmission)
     private readonly submissions: Repository<AssignmentSubmission>,
+    @InjectRepository(Certificate) private readonly certs: Repository<Certificate>,
   ) {}
 
   async dashboard(userId: number) {
@@ -133,6 +137,126 @@ export class LearningService {
       },
       courses,
     };
+  }
+
+  async tasks(userId: number) {
+    const enrollments = await this.enrollments.find({
+      where: { createdBy: { id: userId }, isActive: true },
+      relations: { education: true },
+      select: { id: true, activatedAt: true, updatedAt: true, education: COURSE },
+    });
+    const courses = enrollments.filter(e => e.education);
+    const mine = {
+      user: { id: userId },
+      lesson: { section: { education: { id: In(courses.map(e => e.education.id)) } } },
+    };
+    const [lessons, completed, submitted] = await Promise.all([
+      this.lessons.find({
+        where: mine.lesson,
+        relations: { section: { education: true } },
+        select: {
+          id: true,
+          type: true,
+          kind: true,
+          content: true,
+          maxScore: true,
+          passScore: true,
+          dueDays: true,
+          section: { id: true, content: true, education: { id: true } },
+        },
+        order: { section: { sort: "ASC", id: "ASC" }, sort: "ASC", id: "ASC" },
+      }),
+      this.progress.find({
+        where: { ...mine, completed: true },
+        relations: { lesson: true },
+        select: { id: true, lesson: { id: true } },
+      }),
+      this.submissions.find({
+        where: mine,
+        relations: { lesson: true, gradedBy: true },
+        select: {
+          id: true,
+          gradedBy: AUTHOR,
+          status: true,
+          score: true,
+          feedback: true,
+          submittedAt: true,
+          gradedAt: true,
+          attempts: true,
+          late: true,
+          lesson: { id: true },
+        },
+      }),
+    ]);
+    const done = new Set(completed.map(p => p.lesson.id));
+    const passed = new Set(submitted.filter(s => s.status === "passed").map(s => s.lesson.id));
+    const submissionOf = new Map(submitted.map(({ lesson, ...s }) => [lesson.id, s]));
+
+    return courses.flatMap(({ education, activatedAt, updatedAt }) => {
+      const ordered = lessons.filter(l => l.section.education.id === education.id);
+      const locked = lockedLessons(ordered, done, passed);
+      const chapters = [...new Set(ordered.map(l => l.section.id))];
+      return ordered
+        .filter(l => GATED_TYPES.includes(l.type))
+        .map(l => ({
+          lessonId: l.id,
+          type: l.type,
+          kind: kindOf(l),
+          content: l.content.map(({ title, language_id }) => ({ title, language_id })),
+          chapter: chapters.indexOf(l.section.id) + 1,
+          section: { id: l.section.id, content: l.section.content },
+          course: education,
+          maxScore: l.maxScore,
+          passScore: l.passScore,
+          dueAt: this.#dueAt(activatedAt ?? updatedAt, l.dueDays),
+          locked: locked.has(l.id),
+          submission: submissionOf.get(l.id) ?? null,
+        }));
+    });
+  }
+
+  async certificates(userId: number) {
+    const { courses } = await this.dashboard(userId);
+    const finished = courses.filter(c => c.isActive && c.total > 0 && c.done >= c.total);
+    if (finished.length) {
+      const user = await this.users.findOne({ where: { id: userId } });
+      const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username;
+      await this.certs
+        .createQueryBuilder()
+        .insert()
+        .values(
+          finished.map(c => ({
+            code: `FA-${randomBytes(6).toString("hex").toUpperCase()}`,
+            name,
+            user: { id: userId },
+            education: { id: c.id },
+          })),
+        )
+        .orIgnore()
+        .execute();
+    }
+    return this.certs.find({
+      where: { user: { id: userId } },
+      relations: { education: true },
+      select: { id: true, code: true, name: true, issuedAt: true, education: COURSE },
+      order: { issuedAt: "DESC" },
+    });
+  }
+
+  async certificate(code: string) {
+    const certificate = await this.certs.findOne({
+      where: { code },
+      relations: { education: true },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        issuedAt: true,
+        education: { id: true, slug: true, content: true },
+      },
+    });
+    if (!certificate) throw new NotFoundException("Certificate not found");
+    return certificate;
   }
 
   async enrollment(userId: number, slug: string) {
@@ -203,6 +327,7 @@ export class LearningService {
           ...(locked.has(lesson.id)
             ? {
                 ...lesson,
+                postUrl: null,
                 content: lesson.content.map(({ title, language_id }) => ({ title, language_id })),
                 videoUrl: null,
                 attachments: null,
@@ -213,6 +338,7 @@ export class LearningService {
                 videoUrl: unread(lesson) ? null : lesson.videoUrl,
                 questions: lesson.questions?.map(({ correct, ...q }) => q) ?? null,
               }),
+          kind: kindOf(lesson),
           locked: locked.has(lesson.id),
           mustRead: !locked.has(lesson.id) && unread(lesson),
           progress: byLesson.get(lesson.id) ?? null,
@@ -288,6 +414,13 @@ export class LearningService {
     const files = [...new Set(dto.files ?? [])];
     if (!answer && !files.length) {
       throw new BadRequestException("Write an answer or attach a file");
+    }
+    const kind = kindOf(lesson);
+    if (kind === "fiction" && (!["fact", "fiction"].includes(answer) || !files.some(isImage))) {
+      throw new BadRequestException("Choose fact or fiction and upload the screenshot");
+    }
+    if (kind === "video" && !/^https:\/\/\S+$/.test(answer ?? "")) {
+      throw new BadRequestException("Add the link of your video");
     }
     if (files.some(f => !ownsSubmissionFile(f, userId) || !submissionFilePath(f))) {
       throw new BadRequestException("Invalid file");
@@ -405,7 +538,7 @@ export class LearningService {
     ) {
       throw new ForbiddenException();
     }
-    return { path, name: downloadName(file.replace(/^ud+-/, "")) };
+    return { path, name: downloadName(file.replace(/^u\d+-/, "")) };
   }
 
   listNotes(userId: number, lessonId: number) {
@@ -587,6 +720,7 @@ export class LearningService {
       select: {
         id: true,
         type: true,
+        kind: true,
         readFirst: true,
         videoUrl: true,
         content: true,
