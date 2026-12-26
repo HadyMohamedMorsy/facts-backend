@@ -117,7 +117,8 @@ export class CurriculumService {
 
     const quiz = type === "quiz";
     const assignment = type === "assignment" || quiz;
-    const cleanQuestions = quiz ? this.#cleanQuestions(questions) : null;
+    const cleanQuestions =
+      quiz || (type === "lesson" && questions?.length) ? this.#cleanQuestions(questions) : null;
     const max = quiz
       ? cleanQuestions.reduce((n, q) => n + q.points, 0)
       : assignment

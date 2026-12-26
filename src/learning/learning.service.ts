@@ -18,7 +18,7 @@ import {
   SUBMISSION_FILE_PREFIX,
   submissionFilePath,
 } from "src/curriculum/lesson-files";
-import { GATED_TYPES, kindOf, Lesson, mustRead } from "src/curriculum/lesson.entity";
+import { GATED_TYPES, hasCheck, kindOf, Lesson, mustRead } from "src/curriculum/lesson.entity";
 import { Education } from "src/educations/education.entity";
 import { LEARNER_ROLES } from "src/shared/enum/global-enum";
 import { downloadName } from "src/shared/global-api/uploads/file-name";
@@ -297,6 +297,8 @@ export class LearningService {
         length: true,
         completed: true,
         readAt: true,
+        answers: true,
+        results: true,
         lesson: { id: true },
       },
     });
@@ -311,6 +313,8 @@ export class LearningService {
     const staff = await this.#isStaffOrInstructor(userId, education.id);
     const unread = (lesson: Lesson) =>
       !staff && mustRead(lesson) && !byLesson.get(lesson.id)?.readAt;
+    const unanswered = (lesson: Lesson) =>
+      !staff && hasCheck(lesson) && !byLesson.get(lesson.id)?.answers;
     const locked = staff
       ? new Set<number>()
       : lockedLessons(
@@ -335,12 +339,13 @@ export class LearningService {
               }
             : {
                 ...lesson,
-                videoUrl: unread(lesson) ? null : lesson.videoUrl,
+                videoUrl: unread(lesson) || unanswered(lesson) ? null : lesson.videoUrl,
                 questions: lesson.questions?.map(({ correct, ...q }) => q) ?? null,
               }),
           kind: kindOf(lesson),
           locked: locked.has(lesson.id),
           mustRead: !locked.has(lesson.id) && unread(lesson),
+          mustAnswer: !locked.has(lesson.id) && unanswered(lesson),
           progress: byLesson.get(lesson.id) ?? null,
           ...(GATED_TYPES.includes(lesson.type)
             ? {
@@ -363,11 +368,10 @@ export class LearningService {
     }
     const row = await this.#progressRow(userId, lessonId);
     if (
-      !row.readAt &&
-      mustRead(lesson) &&
+      ((!row.readAt && mustRead(lesson)) || (!row.answers && hasCheck(lesson))) &&
       !(await this.#isStaffOrInstructor(userId, lesson.section.education.id))
     ) {
-      throw new BadRequestException("Read the lesson first");
+      throw new BadRequestException("Read the lesson and answer its questions first");
     }
 
     row.position = position;
@@ -385,6 +389,21 @@ export class LearningService {
     row.readAt ??= new Date();
     await this.progress.save(row);
     return { readAt: row.readAt, videoUrl: lesson.videoUrl ?? null };
+  }
+
+  async answerLesson(userId: number, lessonId: number, { answers: raw }: QuizAnswersDto) {
+    const lesson = await this.#assertLessonAccess(userId, lessonId);
+    if (!hasCheck(lesson)) throw new BadRequestException("This lesson has no questions");
+    const row = await this.#progressRow(userId, lessonId);
+    if (row.answers) throw new BadRequestException("Already answered");
+    const answers = cleanAnswers(lesson.questions, raw);
+    if (Object.keys(answers).length < lesson.questions.length) {
+      throw new BadRequestException("Answer every question");
+    }
+    row.answers = answers;
+    row.results = gradeQuiz(lesson.questions, answers).results;
+    await this.progress.save(row);
+    return { answers, results: row.results, videoUrl: lesson.videoUrl ?? null };
   }
 
   async #progressRow(userId: number, lessonId: number) {

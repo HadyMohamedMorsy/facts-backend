@@ -36,6 +36,12 @@ export class LessonProgress {
   @Column({ name: "read_at", type: "timestamptz", nullable: true })
   readAt?: Date | null;
 
+  @Column({ type: "json", nullable: true })
+  answers?: Record<string, number | string> | null;
+
+  @Column({ type: "json", nullable: true })
+  results?: Record<string, number | null> | null;
+
   @UpdateDateColumn({ name: "updated_at" })
   updatedAt: Date;
 }

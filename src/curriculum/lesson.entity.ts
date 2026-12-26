@@ -15,9 +15,15 @@ export type LessonKind = (typeof LESSON_KINDS)[keyof typeof LESSON_KINDS][number
 export const kindOf = ({ type, kind }: Pick<Lesson, "type" | "kind">): LessonKind | null =>
   type === "lesson" ? null : (kind ?? LESSON_KINDS[type][0]);
 
-export const mustRead = (lesson: Pick<Lesson, "type" | "readFirst" | "videoUrl" | "content">) =>
+export const hasCheck = (lesson: Pick<Lesson, "type" | "questions">) =>
+  lesson.type === "lesson" && !!lesson.questions?.length;
+
+export const mustRead = (
+  lesson: Pick<Lesson, "type" | "readFirst" | "videoUrl" | "content" | "questions">,
+) =>
   lesson.type === "lesson" &&
   lesson.readFirst &&
+  !hasCheck(lesson) &&
   !!lesson.videoUrl &&
   lesson.content.some(c => !!c.description?.replace(/<[^>]*>|&nbsp;/g, "").trim());
 

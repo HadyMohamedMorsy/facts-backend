@@ -138,6 +138,15 @@ export class LearningController {
     return { data: await this.service.markRead(+userId, id) };
   }
 
+  @Put("lessons/:id/answers")
+  async answerLesson(
+    @ActiveUser("sub") userId: number,
+    @Param("id", ParseIntPipe) id: number,
+    @Body() body: QuizAnswersDto,
+  ) {
+    return { data: await this.service.answerLesson(+userId, id, body) };
+  }
+
   @Put("progress")
   async progress(@ActiveUser("sub") userId: number, @Body() body: ProgressDto) {
     return { data: await this.service.saveProgress(+userId, body) };
